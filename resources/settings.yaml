@@ -1,0 +1,48 @@
+tabs:
+  main:
+    sections:
+      -
+        fields:
+          -
+            handle: enabled
+            field:
+              type: toggle
+              display: 'captainslog::cp.enabled'
+              instructions: 'captainslog::cp.enabled_instructions'
+              default: true
+          -
+            handle: mode
+            field:
+              type: button_group
+              display: 'captainslog::cp.mode'
+              instructions: 'captainslog::cp.mode_instructions'
+              default: rules
+              options:
+                rules: 'captainslog::cp.mode_rules'
+                ai: 'captainslog::cp.mode_ai'
+              validate:
+                - required
+      -
+        display: 'captainslog::cp.ai'
+        instructions: 'captainslog::cp.privacy'
+        fields:
+          -
+            handle: provider
+            field:
+              type: select
+              display: 'captainslog::cp.provider'
+              default: anthropic
+              validate:
+                - required
+          -
+            handle: model
+            field:
+              type: text
+              display: 'captainslog::cp.model'
+              instructions: 'captainslog::cp.model_instructions'
+          -
+            handle: instructions
+            field:
+              type: textarea
+              display: 'captainslog::cp.instructions'
+              instructions: 'captainslog::cp.instructions_instructions'

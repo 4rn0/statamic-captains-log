@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'saved' => ':items bijgewerkt',
+    'created' => ':items toegevoegd',
+    'deleted' => ':items verwijderd',
+    'by' => 'door :user',
+    'more' => '... en nog :count',
+
+    'items' => '{1} 1 item|[2,*] :count items',
+
+    'type_entry' => '{1} 1 entry|[2,*] :count entries',
+    'type_term' => '{1} 1 term|[2,*] :count termen',
+    'type_asset' => '{1} 1 bestand|[2,*] :count bestanden',
+    'type_folder' => '{1} 1 bestandsmap|[2,*] :count bestandsmappen',
+    'type_container' => '{1} 1 bestandscontainer|[2,*] :count bestandscontainers',
+    'type_blueprint' => '{1} 1 blueprint|[2,*] :count blueprints',
+    'type_fieldset' => '{1} 1 fieldset|[2,*] :count fieldsets',
+    'type_collection' => '{1} 1 collectie|[2,*] :count collecties',
+    'type_tree' => '{1} 1 paginastructuur|[2,*] :count paginastructuren',
+    'type_taxonomy' => '{1} 1 taxonomie|[2,*] :count taxonomieën',
+    'type_global' => '{1} 1 global set|[2,*] :count global sets',
+    'type_nav' => '{1} 1 navigatie|[2,*] :count navigaties',
+    'type_form' => '{1} 1 formulier|[2,*] :count formulieren',
+    'type_submission' => '{1} 1 inzending|[2,*] :count inzendingen',
+    'type_user' => '{1} 1 gebruiker|[2,*] :count gebruikers',
+    'type_group' => '{1} 1 gebruikersgroep|[2,*] :count gebruikersgroepen',
+    'type_role' => '{1} 1 rol|[2,*] :count rollen',
+    'type_site' => '{1} 1 site|[2,*] :count sites',
+    'type_revision' => '{1} 1 revisie|[2,*] :count revisies',
+    'type_addon' => '{1} 1 addon-instelling|[2,*] :count addon-instellingen',
+    'type_preferences' => '{1} de standaardvoorkeuren|[2,*] de standaardvoorkeuren',
+
+    'named_folder' => 'bestandsmap :title',
+    'named_container' => 'bestandscontainer :title',
+    'named_blueprint' => 'blueprint :title',
+    'named_fieldset' => 'fieldset :title',
+    'named_collection' => 'collectie :title',
+    'named_tree' => 'paginastructuur :title',
+    'named_taxonomy' => 'taxonomie :title',
+    'named_global' => 'global set :title',
+    'named_nav' => 'navigatie :title',
+    'named_form' => 'formulier :title',
+    'named_group' => 'gebruikersgroep :title',
+    'named_role' => 'rol :title',
+    'named_site' => 'site :title',
+    'named_revision' => 'revisie van :title',
+    'named_addon' => 'instellingen van :title',
+
+];

@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'saved' => 'update :items',
+    'created' => 'add :items',
+    'deleted' => 'delete :items',
+    'by' => 'by :user',
+    'more' => '... and :count more',
+
+    'items' => '{1} 1 item|[2,*] :count items',
+
+    'type_entry' => '{1} 1 entry|[2,*] :count entries',
+    'type_term' => '{1} 1 term|[2,*] :count terms',
+    'type_asset' => '{1} 1 asset|[2,*] :count assets',
+    'type_folder' => '{1} 1 asset folder|[2,*] :count asset folders',
+    'type_container' => '{1} 1 asset container|[2,*] :count asset containers',
+    'type_blueprint' => '{1} 1 blueprint|[2,*] :count blueprints',
+    'type_fieldset' => '{1} 1 fieldset|[2,*] :count fieldsets',
+    'type_collection' => '{1} 1 collection|[2,*] :count collections',
+    'type_tree' => '{1} 1 page tree|[2,*] :count page trees',
+    'type_taxonomy' => '{1} 1 taxonomy|[2,*] :count taxonomies',
+    'type_global' => '{1} 1 global set|[2,*] :count global sets',
+    'type_nav' => '{1} 1 navigation|[2,*] :count navigations',
+    'type_form' => '{1} 1 form|[2,*] :count forms',
+    'type_submission' => '{1} 1 form submission|[2,*] :count form submissions',
+    'type_user' => '{1} 1 user|[2,*] :count users',
+    'type_group' => '{1} 1 user group|[2,*] :count user groups',
+    'type_role' => '{1} 1 role|[2,*] :count roles',
+    'type_site' => '{1} 1 site|[2,*] :count sites',
+    'type_revision' => '{1} 1 revision|[2,*] :count revisions',
+    'type_addon' => '{1} 1 addon setting|[2,*] :count addon settings',
+    'type_preferences' => '{1} the default preferences|[2,*] the default preferences',
+
+    'named_folder' => 'asset folder :title',
+    'named_container' => 'asset container :title',
+    'named_blueprint' => 'blueprint :title',
+    'named_fieldset' => 'fieldset :title',
+    'named_collection' => 'collection :title',
+    'named_tree' => 'page tree :title',
+    'named_taxonomy' => 'taxonomy :title',
+    'named_global' => 'global set :title',
+    'named_nav' => 'navigation :title',
+    'named_form' => 'form :title',
+    'named_group' => 'user group :title',
+    'named_role' => 'role :title',
+    'named_site' => 'site :title',
+    'named_revision' => 'revision of :title',
+    'named_addon' => ':title settings',
+
+];

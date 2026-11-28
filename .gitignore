@@ -1,0 +1,7 @@
+.DS_Store
+vendor
+composer.lock
+tests/__fixtures__/dev-null/*
+!tests/__fixtures__/dev-null/.gitkeep
+.phpunit.cache
+.claude
