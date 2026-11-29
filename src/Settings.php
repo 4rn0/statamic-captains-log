@@ -2,6 +2,9 @@
 
 namespace Arnohoogma\StatamicCaptainsLog;
 
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Site;
@@ -112,6 +115,30 @@ class Settings
             ->filter()
             ->filter(fn ($variable, $provider) => static::hasKey($provider));
 
+        $pending = rescue(fn () => static::get('enabled') && ($changes = app(ChangeLog::class)->all())
+            ? (new MessageBuilder($changes, static::locale()))->build(withAuthor: false)
+            : null);
+
+        if ($pending) {
+
+            $contents['tabs']['main']['sections'][] = [
+                'display' => 'captainslog::cp.pending',
+                'instructions' => __('captainslog::cp.pending_instructions')
+                    . (static::get('mode') === 'ai' ? ' ' . __('captainslog::cp.pending_ai') : ''),
+                'fields' => [
+                    [
+                        'handle' => 'pending',
+                        'field' => [
+                            'type' => 'html',
+                            'hide_display' => true,
+                            'html' => '<pre style="white-space: pre-wrap">' . e($pending) . '</pre>',
+                        ],
+                    ],
+                ],
+            ];
+
+        }
+
         foreach ($contents['tabs']['main']['sections'] as &$section) {
 
             foreach ($section['fields'] as &$field) {
@@ -126,6 +153,18 @@ class Settings
 
                     $field['field']['instructions'] = __('captainslog::cp.mode_instructions')
                         . "\n\n" . __('captainslog::cp.' . $status, ['provider' => static::get('provider')]);
+
+                    $last = Cache::get(Summarizer::LAST);
+
+                    if ($last && $status !== 'ai_no_key') {
+
+                        // Instructions are rendered as Markdown, and the error is a provider's answer.
+                        $field['field']['instructions'] .= ' ' . __('captainslog::cp.' . ($last['error'] === null ? 'ai_last_ok' : 'ai_last_failed'), [
+                            'time' => Carbon::createFromTimestamp($last['at'])->diffForHumans(),
+                            'error' => e(Str::limit($last['error'], 200)),
+                        ]);
+
+                    }
 
                 }
 

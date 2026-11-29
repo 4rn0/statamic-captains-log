@@ -37,6 +37,33 @@ test('the utility page says whether AI is active', function (array $config, stri
     'active' => [['ai.providers.anthropic.key' => 'test-key', 'statamic.git.queue_connection' => 'database'], 'AI is active.'],
 ]);
 
+test('the utility page shows what the next commit will say', function () {
+
+    $page = fn () => $this->actingAs(User::make()->id('1')->email('a@example.com')->makeSuper())
+        ->get(cp_route('utilities.captains-log'));
+
+    $page()->assertOk()->assertDontSee('pre-wrap');
+
+    expect(Settings::blueprint()->field('pending'))->toBeNull();
+
+    $this->entry('<b>Contact</b>');
+    $this->entry('Party', 'events');
+
+    $page()->assertOk()->assertSee('pre-wrap');
+
+    expect(Settings::blueprint()->field('pending')->get('html'))->toBe(implode("\n", [
+        '<pre style="white-space: pre-wrap">Add &quot;&lt;b&gt;Contact&lt;/b&gt;&quot; (pages), &quot;Party&quot; (events)',
+        '',
+        '- Add &quot;&lt;b&gt;Contact&lt;/b&gt;&quot; (pages)',
+        '- Add &quot;Party&quot; (events)</pre>',
+    ]));
+
+    $this->settings(['enabled' => false]);
+
+    expect(Settings::blueprint()->field('pending'))->toBeNull();
+
+});
+
 test('settings are saved', function () {
 
     $this->actingAs(User::make()->id('1')->email('a@example.com')->makeSuper())

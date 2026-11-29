@@ -95,6 +95,24 @@ test('a failure falls back to the rule based message', function (Closure $respon
     'empty answer' => [fn () => answer('   ')],
 ]);
 
+test('the utility page says how the last attempt went', function (Closure $response, string $expected) {
+
+    Http::fake(['*' => $response()]);
+
+    $this->entry('Contact');
+    Git::commit();
+
+    $this->withoutVite()
+        ->actingAs(User::make()->id('1')->email('a@example.com')->makeSuper())
+        ->get(cp_route('utilities.captains-log'))
+        ->assertSee($expected)
+        ->assertDontSee('<b>', false);
+
+})->with([
+    'answered' => [fn () => answer('Welcome visitors on the contact page'), 'Last summary:'],
+    'failed' => [fn () => Http::response(['error' => ['message' => 'boom <b>']], 500), 'The last attempt failed'],
+]);
+
 test('the provider is not called', function (array $config, array $settings) {
 
     config($config);

@@ -2,6 +2,8 @@
 
 use Arnohoogma\StatamicCaptainsLog\ChangeLog;
 use Arnohoogma\StatamicCaptainsLog\MessageBuilder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Statamic\Events;
 use Statamic\Facades;
 
@@ -11,11 +13,62 @@ beforeEach(function () {
 
 });
 
+test('renaming, moving and editing an asset are told apart', function () {
+
+    Storage::fake('local');
+    Storage::disk('local')->put('2026/beach.jpg', 'x');
+
+    $asset = tap(Facades\AssetContainer::make('photos')->disk('local'))->save()->makeAsset('2026/beach.jpg');
+    $asset->save();
+
+    $message = function () {
+
+        $message = (new MessageBuilder(app(ChangeLog::class)->all()))->build(withAuthor: false);
+
+        Cache::forget(ChangeLog::KEY);
+
+        return $message;
+
+    };
+
+    $message();
+
+    $asset->rename('sea');
+    expect($message())->toBe('Rename "beach.jpg" to "sea.jpg" (photos)');
+
+    $asset->move('2027');
+    expect($message())->toBe('Move "sea.jpg" to "2027" (photos)');
+
+    $asset->set('alt', 'The sea')->save();
+    expect($message())->toBe('Update "sea.jpg" (photos): alt');
+
+    $asset->rename('ocean');
+    $asset->set('alt', 'The ocean')->save();
+    expect($message())->toBe('Rename "sea.jpg" to "ocean.jpg" (photos)');
+
+});
+
+test('an asset that is added and renamed before the commit is just added', function () {
+
+    Storage::fake('local');
+    Storage::disk('local')->put('beach.jpg', 'x');
+
+    $asset = tap(Facades\AssetContainer::make('photos')->disk('local'))->save()->makeAsset('beach.jpg');
+
+    Cache::forget(ChangeLog::KEY);
+
+    app(ChangeLog::class)->handle(new Events\AssetCreated($asset));
+    $asset->rename('sea');
+
+    expect((new MessageBuilder(app(ChangeLog::class)->all()))->build(withAuthor: false))->toBe('Add "sea.jpg" (photos)');
+
+});
+
 test('every kind of content can be recorded and described', function (Closure $event, string $expected) {
 
     $event = $event();
 
-    \Illuminate\Support\Facades\Cache::forget(ChangeLog::KEY);
+    Cache::forget(ChangeLog::KEY);
 
     // handle() swallows errors, so an empty log here means a broken accessor
     app(ChangeLog::class)->handle($event);

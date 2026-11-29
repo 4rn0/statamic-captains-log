@@ -2,6 +2,7 @@
 
 namespace Arnohoogma\StatamicCaptainsLog;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Statamic\Git\Git;
 
@@ -64,7 +65,7 @@ class CaptainsLogGit extends Git
             // Entry titles end up in a shell command: only with a template we can escape for.
             if (!$this->messageIsDoubleQuoted()) {
 
-                Log::warning("Captain's Log kept Statamic's commit message: it needs \"{{ message }}\" in double quotes in statamic.git.commands, and does not run on Windows.");
+                Log::warning("Captain's Log kept Statamic's commit message: it needs {{ message }} inside double quotes in statamic.git.commands, without a backslash, $ or backtick in the same quotes, and does not run on Windows.");
 
                 return $original;
 
@@ -105,16 +106,27 @@ class CaptainsLogGit extends Git
             $diff = app(Diff::class)->of($gitRoot, $paths);
 
             // Only excluded files changed (submissions, users, addon settings): nothing to summarise.
-            return $diff === '' ? $fallback : app(Summarizer::class)->summarize($builder->lines(), $diff);
+            if ($diff === '') {
+
+                return $fallback;
+
+            }
+
+            $message = app(Summarizer::class)->summarize($builder->lines(), $diff);
 
         }
         catch (\Throwable $e) {
 
             Log::warning("Captain's Log could not get an AI summary: " . $e->getMessage());
+            Cache::forever(Summarizer::LAST, ['at' => time(), 'error' => $e->getMessage()]);
 
             return $fallback;
 
         }
+
+        Cache::forever(Summarizer::LAST, ['at' => time(), 'error' => null]);
+
+        return $message;
 
     }
 
@@ -129,8 +141,25 @@ class CaptainsLogGit extends Git
 
         return collect(config('statamic.git.commands'))
             ->filter(fn ($command) => preg_match('/\{\{[^}]*\bmessage\b/', $command))
-            ->every(fn ($command) => !str_contains($command, "'")
-                && preg_match_all('/\{\{[^}]*\bmessage\b/', $command) === preg_match_all('/(?<!\\\\)"\{\{\s*message\s*\}\}"/', $command));
+            ->every(function ($command) {
+
+                if (str_contains($command, "'")) {
+
+                    return false;
+
+                }
+
+                preg_match_all('/\\\\.|"(?:[^"\\\\]|\\\\.)*"/s', $command, $parts);
+
+                // Text of the site's own may share the quotes ("[BOT] {{ message }}"), but a
+                // backslash, $ or backtick next to the message would undo its escaping.
+                $quoted = collect($parts[0])
+                    ->filter(fn ($part) => $part[0] === '"' && !preg_match('/[\\\\$`]/', preg_replace('/\{\{.*?\}\}/', '', $part)))
+                    ->implode(' ');
+
+                return preg_match_all('/\{\{[^}]*\bmessage\b/', $command) === preg_match_all('/\{\{\s*message\s*\}\}/', $quoted);
+
+            });
 
     }
 

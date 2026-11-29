@@ -57,8 +57,24 @@ test('a command template that cannot be escaped for keeps the original message',
 
 })->with([
     'single quotes' => ["'{{ message }}'"],
-    'prefix inside the quotes' => ['"[cms] {{ message }}"'],
+    'a variable inside the quotes' => ['"$HOME {{ message }}"'],
+    'a backslash inside the quotes' => ['"a\\b {{ message }}"'],
+    'backticks inside the quotes' => ['"`echo hi` {{ message }}"'],
 ]);
+
+test('text of the site next to the message inside the quotes is kept', function () {
+
+    config(['statamic.git.commands' => [
+        '{{ git }} add {{ paths }}',
+        '{{ git }} -c "user.name=Test" -c "user.email=test@example.com" commit -m "[BOT] {{ message }} [skip ci]"',
+    ]]);
+
+    $this->entry('"$(touch pwned)" `ls` {{ config:app:key }} \\');
+
+    expect($this->lastMessage())->toBe('[BOT] Add ""$(touch pwned)" `ls` {{ config:app:key }} \\" (pages) [skip ci]');
+    expect($this->repo . '/pwned')->not->toBeFile();
+
+});
 
 test('extra commands without the message do not matter', function () {
 

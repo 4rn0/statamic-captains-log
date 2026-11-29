@@ -29,6 +29,9 @@ tabs:
           -
             handle: provider
             field:
+              if:
+                mode: 'equals ai'
+              always_save: true
               type: select
               display: 'captainslog::cp.provider'
               default: anthropic
@@ -37,12 +40,18 @@ tabs:
           -
             handle: model
             field:
+              if:
+                mode: 'equals ai'
+              always_save: true
               type: text
               display: 'captainslog::cp.model'
               instructions: 'captainslog::cp.model_instructions'
           -
             handle: instructions
             field:
+              if:
+                mode: 'equals ai'
+              always_save: true
               type: textarea
               display: 'captainslog::cp.instructions'
               instructions: 'captainslog::cp.instructions_instructions'

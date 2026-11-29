@@ -44,12 +44,56 @@ test('an update and a delete are named as such', function () {
     $this->touchContent();
     $entry->set('title', 'Contact us')->save();
 
-    expect($this->lastMessage())->toBe('Update "Contact us" (pages)');
+    expect($this->lastMessage())->toBe('Update "Contact us" (pages): title');
 
     $this->touchContent();
     $entry->delete();
 
     expect($this->lastMessage())->toBe('Delete "Contact us" (pages)');
+
+});
+
+test('publishing and unpublishing are named as such', function () {
+
+    $entry = $this->entry('Contact');
+
+    $this->touchContent();
+    $entry->set('intro', 'Hello')->published(false)->save();
+
+    expect($this->lastMessage())->toBe('Unpublish "Contact" (pages)');
+
+    $this->touchContent();
+    $entry->published(true)->save();
+
+    expect($this->lastMessage())->toBe('Publish "Contact" (pages)');
+
+});
+
+test('a batch is compared with how the entry was before it', function () {
+
+    $entry = $this->entry('Contact');
+
+    $this->manually();
+    $entry->published(false)->save();
+    $entry->set('intro', 'Hello')->save();
+    $entry->set('title', 'Contact us')->published(true)->save();
+
+    $this->touchContent();
+    Git::commit();
+
+    expect($this->lastMessage())->toBe('Update "Contact us" (pages): intro, title');
+
+});
+
+test('a new entry that is saved again stays new, without fields', function () {
+
+    $this->manually();
+    $entry = $this->entry('Contact');
+    $entry->set('intro', 'Hello')->published(false)->save();
+
+    Git::commit();
+
+    expect($this->lastMessage())->toBe('Add "Contact" (pages)');
 
 });
 

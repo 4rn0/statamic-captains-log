@@ -15,6 +15,11 @@ class Summarizer
 
     const LENGTH = 2000;
 
+    /**
+     * Cache key of how the last attempt went: ['at' => timestamp, 'error' => string|null]
+     */
+    const LAST = 'captains-log::ai';
+
     public static $inCommitJob = false;
 
     public static function available()

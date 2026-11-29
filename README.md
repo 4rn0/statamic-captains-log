@@ -15,7 +15,7 @@ Content saved
 **Captain's Log, rules** (no API key, nothing leaves your server)
 
 ```
-Update "Ten Forward" (pages)
+Update "Ten Forward" (pages): content
 Add "Shore leave on Risa" (events)
 Update "Crew" (pages), add 2 missions, delete "red-shirt.jpg" (assets)
 ```
@@ -28,7 +28,7 @@ Add the crew's seven-day shore leave on Risa event
 Add two missions and update crew and image content
 ```
 
-Rules know which entry changed; AI reads the diff and says what changed in it. You can steer it:
+Rules know which entry and which fields changed; AI reads the diff and says what changed in them. You can steer it:
 
 - with the style instruction "Use Conventional Commits": `feat(events): add Shore leave on Risa event`
 - on a Dutch site: `Evenement 'Shore leave on Risa' toegevoegd`
@@ -38,7 +38,7 @@ A commit that covers several saves gets a subject and a list. With rules:
 ```
 Update "Crew" (pages), add 2 missions, delete "red-shirt.jpg" (assets)
 
-- Update "Crew" (pages)
+- Update "Crew" (pages): content
 - Add "First contact" (missions)
 - Add "Tribble trouble" (missions)
 - Delete "red-shirt.jpg" (assets)
@@ -58,7 +58,7 @@ The AI examples are what OpenAI's cheapest model wrote for these changes.
 
 ## What you get
 
-- **Rule-based messages**, always on, no API key: built from what was created, updated and deleted, with a bullet list for batches. Also for delayed commits, which Statamic otherwise labels "Content saved".
+- **Rule-based messages**, always on, no API key: built from what was created, updated, published, renamed, moved and deleted, with the fields that changed and a bullet list for batches. Also for delayed commits, which Statamic otherwise labels "Content saved".
 - **AI summaries** (optional, bring your own key) through [laravel/ai](https://github.com/laravel/ai): Anthropic, OpenAI, Gemini, Mistral, Groq, DeepSeek, xAI, Cohere, OpenRouter, Azure OpenAI, Amazon Bedrock, Ollama or any OpenAI-compatible endpoint. Any failure falls back to the rule-based message.
 - Messages in the language of your site, and your own style instructions for the AI. Rule-based messages come in English and Dutch, and you can publish the language files to add your own; AI summaries follow any locale.
 - Your `statamic.git.commands`, push setting and co-author trailers keep working.
@@ -72,11 +72,11 @@ The AI examples are what OpenAI's cheapest model wrote for these changes.
 
 ## Privacy
 
-Rule-based messages never leave your server. They contain titles of content, and the name of the author when Git does not already commit as that user; users and form submissions are only counted ("1 user").
+Rule-based messages never leave your server. They contain titles of content, the handles of changed fields, and the name of the author when Git does not already commit as that user; users and form submissions are only counted ("1 user").
 
 In **AI mode** the provider you choose receives:
 
-- the list of changes: titles and collection, taxonomy or container handles;
+- the list of changes: titles, collection, taxonomy or container handles and the handles of changed fields;
 - the paths of the changed files;
 - a trimmed diff of the text files among them: YAML, Markdown, JSON, HTML, text and CSV (about 12,000 characters at most);
 - your style instructions.

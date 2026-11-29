@@ -21,7 +21,9 @@ Control panel > Tools > Utilities > Captain's Log. Users need the "Captain's Log
 
 Settings are saved in `resources/addons/captains-log.yaml`, so they travel with your repository.
 
-In AI mode the page says whether AI is really in use: active, no API key for the provider, or a `sync` queue.
+In AI mode the page says whether AI is really in use: active, no API key for the provider, or a `sync` queue. Next to that it says how the last attempt went: when the last summary was written, or the error the provider gave. The provider, model and style instructions are only shown in AI mode; they are kept when you switch back to rules.
+
+When changes are waiting for a commit, the page shows under "Next commit" what the rules make of them. That is the case with a `dispatch_delay`, a scheduled commit or commits by hand; a site that commits right after every save never has anything waiting. The author is left out, and in AI mode the provider still rewrites the message when the commit runs in the queue or on the command line. The Commit button of Statamic's Git utility always uses the rules, so there the commit gets exactly this message.
 
 ### Language
 
@@ -57,6 +59,8 @@ Azure also needs `AZURE_OPENAI_URL` and `AZURE_OPENAI_DEPLOYMENT`. Bedrock uses 
 Every content event is recorded in the cache. When Statamic commits, the records become the message and are cleared.
 
 - The subject is at most 72 characters: titles are replaced by counts when they do not fit. The list below it stops after 50 changes ("... and 12 more").
+- An update of an entry or an asset names the handles of the fields that changed: `Update "Crew" (pages): rank, bio`. In a batch they are in the list, not in the subject; for a single change they are left out when the subject would pass 72 characters. A changed slug or date counts as a field.
+- An entry that went from draft to published, or back, gets `Publish` or `Unpublish` instead of `Update`. An asset gets `Rename "beach.jpg" to "sea.jpg" (photos)` or `Move "sea.jpg" to "2027" (photos)`. What counts is the difference with how things were before the first save of the batch: unpublished and published again is an update.
 - The author is only added to the subject ("- by Kim") when Git does not already commit as that user: with `use_authenticated` off, or for a commit from the command line.
 - A revision is only mentioned when nothing else changed: publishing an entry saves one along with it.
 - An updated user is only mentioned when nothing else changed: the control panel saves the user file for every changed preference. Added and deleted users are always mentioned.
@@ -87,13 +91,19 @@ Keep in mind that a command that saves content with the `sync` queue and automat
 
 ### Custom commit commands
 
-Titles are written by editors and end up in a shell command. Captain's Log therefore only replaces the message when every `{{ message }}` in `statamic.git.commands` stands directly in double quotes, as in the default:
+Titles are written by editors and end up in a shell command. Captain's Log therefore only replaces the message when every `{{ message }}` in `statamic.git.commands` stands inside double quotes, as in the default:
 
 ```php
 '{{ git }} -c "user.name={{ name }}" -c "user.email={{ email }}" commit -m "{{ message }}"',
 ```
 
-Anything else (single quotes, a prefix inside the quotes, Windows) keeps Statamic's message and logs a warning.
+Text of your own may share the quotes, such as the `[BOT]` prefix Statamic suggests to keep a pushed commit from deploying again:
+
+```php
+'{{ git }} -c "user.name={{ name }}" -c "user.email={{ email }}" commit -m "[BOT] {{ message }}"',
+```
+
+Anything else (single quotes, no quotes, a backslash, `$` or backtick inside the same quotes, a modifier on the tag, Windows) keeps Statamic's message and logs a warning.
 
 ## When something is off
 

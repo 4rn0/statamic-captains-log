@@ -46,6 +46,9 @@ abstract class TestCase extends AddonTestCase
         $this->git('init', '-q');
         $this->git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '--allow-empty', '-m', 'Initial');
 
+        // As a real cache store does: the Stache hands out a copy, not the instance being saved.
+        $app['config']->set('cache.stores.array.serialize', true);
+
         $app['config']->set('statamic.editions.pro', true);
         $app['config']->set('statamic.git.enabled', true);
         $app['config']->set('statamic.git.automatic', true);

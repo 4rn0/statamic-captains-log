@@ -170,20 +170,68 @@ class ChangeLog
 
         }
 
-        if ($action === 'saved' && ($previous['action'] ?? null) === 'created') {
+        $title = in_array($type, static::ANONYMOUS) ? null : $this->title($type, $item);
+        $fields = $action === 'saved' && in_array($type, ['entry', 'asset'])
+            ? array_values(array_unique(array_merge($previous['fields'] ?? [], $this->fields($type, $item))))
+            : [];
+        $to = null;
+        $was = null;
 
-            $action = 'created';
+        if ($type === 'asset' && $action === 'saved' && $item->getOriginal('path') !== $item->path()) {
+
+            // The id of an asset is its path: the record under the old one moves along.
+            $former = $type . ':' . $container . '::' . $item->getOriginal('path');
+            $previous = $changes[$former] ?? null;
+
+            unset($changes[$former]);
+
+            if (($previous['action'] ?? null) !== 'created') {
+
+                $action = dirname($item->getOriginal('path')) === dirname($item->path()) ? 'renamed' : 'moved';
+                $title = basename($item->getOriginal('path'));
+                $to = $action === 'renamed' ? $item->basename() : $item->folder();
+
+            }
+
+        }
+
+        if ($action === 'saved' && in_array($previous['action'] ?? null, ['created', 'renamed', 'moved'])) {
+
+            $action = $previous['action'];
+
+            if ($action !== 'created') {
+
+                $title = $previous['title'];
+                $to = $previous['to'];
+
+            }
+
+        }
+
+        if ($type === 'entry') {
+
+            // Compared with how the entry was before the first save of this batch.
+            $was = $previous ? ($previous['was'] ?? null) : $item->getOriginal('published');
+
+            if ($action === 'saved' && $was !== null && $was !== $item->published()) {
+
+                $action = $item->published() ? 'published' : 'unpublished';
+
+            }
 
         }
 
         $changes[$key] = [
             'type' => $type,
             'action' => $action,
-            'title' => in_array($type, static::ANONYMOUS) ? null : $this->title($type, $item),
+            'title' => $title,
             'container' => $container,
             'site' => $site,
             'user' => User::current()?->name(),
             'token' => Str::random(8),
+            'fields' => $fields,
+            'to' => $to,
+            'was' => $was,
         ];
 
         Cache::forever(static::KEY, $changes);
@@ -221,6 +269,43 @@ class ChangeLog
             'tree' => $item->handle(),
             default => null,
         };
+
+    }
+
+    /**
+     * Handles of the fields that differ from how the item was loaded
+     */
+    private function fields($type, $item)
+    {
+
+        if ($type === 'asset') {
+
+            $current = $item->data()->all();
+            $original = $item->getOriginal('data');
+
+        }
+        else {
+
+            $current = $item->getCurrentDirtyStateAttributes();
+            $original = $item->getOriginal();
+
+            // An entry that was not loaded from the Stache has nothing to compare with.
+            if (!$original) {
+
+                return [];
+
+            }
+
+        }
+
+        return collect($current)
+            ->keys()
+            ->merge(array_keys($original))
+            ->unique()
+            ->diff(['collection', 'locale', 'origin', 'path', 'published', 'updated_by'])
+            ->filter(fn ($field) => ($current[$field] ?? null) !== ($original[$field] ?? null))
+            ->values()
+            ->all();
 
     }
 

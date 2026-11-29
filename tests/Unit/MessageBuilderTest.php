@@ -91,6 +91,55 @@ test('a long title is shortened and keeps its collection', function () {
 
 });
 
+test('an update names its fields, a batch only in the list', function () {
+
+    $contact = change('saved', 'Contact') + ['fields' => ['title', 'intro']];
+
+    expect((new MessageBuilder([$contact]))->build())->toBe('Update "Contact" (pages): title, intro - by Arno');
+
+    expect((new MessageBuilder([$contact, change('created', 'About') + ['fields' => ['title']]]))->build())->toBe(implode("\n", [
+        'Update "Contact" (pages), add "About" (pages) - by Arno',
+        '',
+        '- Update "Contact" (pages): title, intro',
+        '- Add "About" (pages)',
+    ]));
+
+});
+
+test('fields that do not fit are left out of the subject', function () {
+
+    $fields = array_map(fn ($number) => 'field_' . $number, range(1, 12));
+
+    expect((new MessageBuilder([change('saved', 'Contact') + ['fields' => $fields]]))->build())
+        ->toBe('Update "Contact" (pages) - by Arno');
+
+});
+
+test('publishing, unpublishing, renaming and moving have their own verb', function () {
+
+    $message = (new MessageBuilder([
+        change('deleted', 'Old'),
+        change('moved', 'beach.jpg', 'asset', 'photos') + ['to' => '2027'],
+        change('renamed', 'beach.jpg', 'asset', 'photos') + ['to' => 'sea.jpg'],
+        change('unpublished', 'Draft'),
+        change('published', 'News'),
+        change('saved', 'Contact'),
+    ]))->build(withAuthor: false);
+
+    expect(array_slice(explode("\n", $message), 2))->toBe([
+        '- Update "Contact" (pages)',
+        '- Publish "News" (pages)',
+        '- Unpublish "Draft" (pages)',
+        '- Rename "beach.jpg" to "sea.jpg" (photos)',
+        '- Move "beach.jpg" to "2027" (photos)',
+        '- Delete "Old" (pages)',
+    ]);
+
+    expect((new MessageBuilder([change('renamed', 'beach.jpg', 'asset', 'photos') + ['to' => 'sea.jpg']], 'nl'))->build(withAuthor: false))
+        ->toBe('"beach.jpg" naar "sea.jpg" (photos) hernoemd');
+
+});
+
 test('a tree change caused by adding an entry is left out', function () {
 
     expect((new MessageBuilder([change('created', 'About'), change('saved', 'Pages', 'tree')]))->build())

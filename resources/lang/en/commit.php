@@ -5,6 +5,11 @@ return [
     'saved' => 'update :items',
     'created' => 'add :items',
     'deleted' => 'delete :items',
+    'published' => 'publish :items',
+    'unpublished' => 'unpublish :items',
+    'renamed' => 'rename :items',
+    'moved' => 'move :items',
+    'to' => ':item to :target',
     'by' => 'by :user',
     'more' => '... and :count more',
 

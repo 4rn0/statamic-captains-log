@@ -5,6 +5,11 @@ return [
     'saved' => ':items bijgewerkt',
     'created' => ':items toegevoegd',
     'deleted' => ':items verwijderd',
+    'published' => ':items gepubliceerd',
+    'unpublished' => ':items gedepubliceerd',
+    'renamed' => ':items hernoemd',
+    'moved' => ':items verplaatst',
+    'to' => ':item naar :target',
     'by' => 'door :user',
     'more' => '... en nog :count',
 

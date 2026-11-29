@@ -16,7 +16,7 @@ class MessageBuilder
     // A longer list does not fit in the shell argument the message travels in.
     const LINES = 50;
 
-    const ACTIONS = ['saved', 'created', 'deleted'];
+    const ACTIONS = ['saved', 'published', 'unpublished', 'renamed', 'moved', 'created', 'deleted'];
 
     private $changes;
     private $locale;
@@ -61,7 +61,7 @@ class MessageBuilder
             ->sortBy(fn ($change) => array_search($change['action'], static::ACTIONS))
             ->map(function ($change) use ($sites) {
 
-                $line = '- ' . Str::ucfirst($this->clause($change['action'], $this->item($change)));
+                $line = '- ' . Str::ucfirst($this->clause($change['action'], $this->item($change))) . $this->fields($change);
 
                 return $sites && $change['site'] ? $line . ' [' . $change['site'] . ']' : $line;
 
@@ -109,6 +109,12 @@ class MessageBuilder
         if ($this->changes->count() > 1) {
 
             array_push($candidates, $counted . $author, $counted, $totals . $author, $totals);
+
+        }
+        else {
+
+            // One change has no list below it to name the fields in.
+            array_unshift($candidates, $named . $this->fields($this->changes->first()) . $author);
 
         }
 
@@ -188,6 +194,12 @@ class MessageBuilder
 
         $title = '"' . $this->clean($change['title']) . '"';
 
+        if ($change['to'] ?? null) {
+
+            $title = $this->trans('to', ['item' => $title, 'target' => '"' . $this->clean($change['to']) . '"']);
+
+        }
+
         if (in_array($change['type'], ['entry', 'term', 'asset'])) {
 
             return $title . ' (' . $change['container'] . ')';
@@ -195,6 +207,22 @@ class MessageBuilder
         }
 
         return $this->trans('named_' . $change['type'], ['title' => $title]);
+
+    }
+
+    /**
+     * ": title, content" after an update. Records written before 1.1 have no fields.
+     */
+    private function fields($change)
+    {
+
+        if ($change['action'] !== 'saved' || empty($change['fields'])) {
+
+            return '';
+
+        }
+
+        return ': ' . $this->clean(implode(', ', $change['fields']));
 
     }
 
