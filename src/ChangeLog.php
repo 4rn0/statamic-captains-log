@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Statamic\Events;
+use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use Statamic\Statamic;
 
@@ -124,7 +125,9 @@ class ChangeLog
     public function all()
     {
 
-        return Cache::get(static::KEY, []);
+        // A save that was cancelled after EntryCreating leaves a record of an entry that never came to exist.
+        return array_filter(Cache::get(static::KEY, []), fn ($change) => ($change['slug'] ?? null) === null
+            || Entry::query()->where('collection', $change['container'])->where('site', $change['site'])->where('slug', $change['slug'])->count());
 
     }
 
@@ -151,7 +154,7 @@ class ChangeLog
         $container = $this->container($type, $item);
         $site = in_array($type, ['entry', 'tree']) ? $item->locale() : null;
         $id = $this->identifier($type, $item);
-        $changes = $this->all();
+        $changes = Cache::get(static::KEY, []);
         $pending = null;
 
         if ($type === 'entry') {
@@ -232,6 +235,7 @@ class ChangeLog
             'fields' => $fields,
             'to' => $to,
             'was' => $was,
+            'slug' => $key === $pending ? $item->slug() : null,
         ];
 
         Cache::forever(static::KEY, $changes);

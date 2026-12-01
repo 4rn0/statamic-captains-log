@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- An entry whose creation was cancelled by another listener is no longer named in the next commit.
+
 ## 1.1.0
 
 - Publishing and unpublishing an entry, and renaming and moving an asset, are named as such instead of as an update: `Publish "News" (pages)`, `Rename "beach.jpg" to "sea.jpg" (photos)`.

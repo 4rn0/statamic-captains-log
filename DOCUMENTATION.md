@@ -58,6 +58,8 @@ Azure also needs `AZURE_OPENAI_URL` and `AZURE_OPENAI_DEPLOYMENT`. Bedrock uses 
 
 Every content event is recorded in the cache. When Statamic commits, the records become the message and are cleared.
 
+Clearing the cache while changes are waiting for a commit, with `php artisan cache:clear` in a deploy script for instance, removes those records. Nothing breaks: that commit gets Statamic's own message, or names only what was saved after the clear.
+
 - The subject is at most 72 characters: titles are replaced by counts when they do not fit. The list below it stops after 50 changes ("... and 12 more").
 - An update of an entry or an asset names the handles of the fields that changed: `Update "Crew" (pages): rank, bio`. In a batch they are in the list, not in the subject; for a single change they are left out when the subject would pass 72 characters. A changed slug or date counts as a field.
 - An entry that went from draft to published, or back, gets `Publish` or `Unpublish` instead of `Update`. An asset gets `Rename "beach.jpg" to "sea.jpg" (photos)` or `Move "sea.jpg" to "2027" (photos)`. What counts is the difference with how things were before the first save of the batch: unpublished and published again is an update.

@@ -2,7 +2,11 @@
 
 use Arnohoogma\StatamicCaptainsLog\ChangeLog;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
+use Statamic\Events\EntrySaving;
 use Statamic\Facades\Collection;
+use Statamic\Facades\Entry;
 use Statamic\Facades\Git;
 use Statamic\Facades\User;
 
@@ -104,6 +108,23 @@ test('a new entry in an ordered collection is named in the commit that takes it'
     $this->entry('About');
 
     expect($this->git('log', '--reverse', '--format=%s'))->toContain('"About" (pages)');
+
+});
+
+test('an entry whose creation was cancelled is left out of the next commit', function () {
+
+    $this->manually();
+    $this->entry('Contact');
+
+    Event::listen(EntrySaving::class, fn () => false);
+    Entry::make()->collection('pages')->slug('ghost')->data(['title' => 'Ghost'])->save();
+
+    expect(Cache::get(ChangeLog::KEY))->toHaveCount(2);
+
+    Git::commit();
+
+    expect($this->lastMessage())->toBe('Add "Contact" (pages)');
+    expect(Cache::get(ChangeLog::KEY))->toBe([]);
 
 });
 
